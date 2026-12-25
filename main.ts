@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+const MIN_ENTRY_CHARS = 1;
 const MAX_ENTRY_CHARS = 1000;
 
 const text = [
@@ -17,10 +18,22 @@ const text = [
   'Gus: ...Fine. Three drafts. I approve or nothing sends.',
 ].join('\n');
 
-if (text.length < 1 || text.length > MAX_ENTRY_CHARS) {
+if (text.length < MIN_ENTRY_CHARS || text.length > MAX_ENTRY_CHARS) {
   throw new Error(
-    `entry text must be 1-${MAX_ENTRY_CHARS} characters, got ${text.length}`,
+    `entry text must be ${MIN_ENTRY_CHARS}-${MAX_ENTRY_CHARS} characters, got ${text.length}`,
   );
+}
+
+if (text.trim() !== text) {
+  throw new Error('entry text must not have leading or trailing whitespace');
+}
+
+if (/\b(TODO|FIXME|XXX)\b/.test(text)) {
+  throw new Error('entry text must not contain placeholders');
+}
+
+if (text.includes('\r')) {
+  throw new Error('entry text must use LF line endings only');
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
